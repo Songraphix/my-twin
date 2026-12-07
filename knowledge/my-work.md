@@ -53,17 +53,21 @@ People have to see the value in my work before they value my pricing. So I prese
 
 "I don't just make things look good. I make the message clearer."
 
-# Work I've done: portfolio, projects, biggest project, examples
+# Work I've done: portfolio, projects, examples, Eastgate, Konnected Minds, Munar Energy, Lowandy
 
-A real estate rebrand. My first real client had to rename her business because the old name was used by too many others. I was her design partner. I kept her green (growth) and yellow (wealth and optimism) and added a light green. For the logo I shaped the initials E and G into a main gate, the kind you open to enter a house, so it reads as both the initials and a gate. She approved it with no corrections. Then I built the brand guide and branded everything that followed: flyers, seasonal designs and land-for-sale promos. To be honest, I didn't go deep into strategy on that one.
+Konnected Minds Podcast. I've worked there since 2025: transcribing episodes, pulling quotes, and designing carousels, quote cards and event branding. I started officially in August 2025.
 
-The biggest job I've done: over 200 designs for a large event, made in Figma. Canva was limiting me because it's not vector based, and my laptop couldn't run Photoshop. So I learned Figma under pressure from the few YouTube videos I could find. My laptop took 5 to 10 seconds to respond to a click. "The laptop made the work 5 times harder." "I'm so proud of it, even though I know I can be better."
+Konnected Minds Live 2026, on 9 September 2026 at the Sarah Mensah Auditorium, KNUST, Kumasi. This is my biggest project so far: over 200 designs for the event, made in Figma. Canva was limiting me because it's not vector based, and my laptop couldn't run Photoshop. So I learned Figma under pressure from the 2 or 3 YouTube videos I could find, plus UI/UX tutorials. "No matter what, I'm going to use this Figma." My laptop took 5 to 10 seconds to respond to a click. "The laptop made the work 5 times harder." When Derrick needed a design fast, I went to the studio to use the Mac Mini there. "I'm so proud of it, even though I know I can be better."
 
-A website for a filling station business, built with AI-assisted coding and deployed on Vercel.
+The Ghana Business Masterclass on 2 January 2026, a Derrick Abaitey event. I made the event designs from December 2025 to January 2026.
 
-Logo and brand identity for my uncle's online school bag shop.
+Eastgate City Estates, Mrs. Elizabeth Acheampong's real estate business. I've designed her flyers since July or August 2023. Her old name, Gracefields Properties, was used by many businesses, so she couldn't register it, and she renamed the business Eastgate City Estates. I was her design partner, and she asked my view on related business decisions too. She chose green (growth) and yellow (wealth and optimism); I kept them and added a light green. For the logo I shaped the initials E and G into a main gate, the kind you open to enter a house, so EG reads as both the initials and a gate. She approved it with no corrections. Then I built the brand guide and branded everything that followed: flyers, seasonal designs and land-for-sale promos. To be honest, I didn't go deep into strategy on that one.
 
-Ongoing flyers and church designs since 2023, starting with a first fruit flyer for my church.
+Munar Energy, a filling station business owned by Master Richie and his partners. I built their website with AI-assisted coding and deployed it on Vercel.
+
+Lowandy, Uncle Foster's online school bag shop. I designed the logo and brand identity, and brought in a web designer to build the website (2024 to 2025).
+
+Church work: I've been the designer for my ICGC church since 2023, starting with a first fruit flyer. I also design for Pastor Josiah, my second client.
 
 Still to do: organise my work into a proper portfolio.
 

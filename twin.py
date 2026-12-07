@@ -57,7 +57,7 @@ class TwinError(Exception):
 def _api_key():
     key = (os.getenv("GROQ_API_KEY") or "").strip()
     if not key:
-        raise TwinError("GROQ_API_KEY is not set. Add it to .env (laptop) or the Space secrets (Hugging Face).")
+        raise TwinError("GROQ_API_KEY is not set. Add it to .env on your laptop, or to the Secrets on Streamlit / Environment on Render.")
     return key
 
 
@@ -164,6 +164,8 @@ so than then there here just also very really tell know""".split())
 
 def _stem(word):
     """Very light stemming so 'designs', 'designed' and 'designing' all match 'design'."""
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"          # universities -> university
     for suffix in ("ing", "ed", "es", "s"):
         if word.endswith(suffix) and not word.endswith("ss") and len(word) - len(suffix) >= 3:
             return word[: -len(suffix)]

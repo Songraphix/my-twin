@@ -43,7 +43,7 @@ Many Ghanaian businesses make buyers feel like beggars. "Everything just looked 
 
 # Designers and creativity
 
-A designer is a problem solver, not just someone who makes things pretty. "I don't just make things look good. I make the message clearer."
+A designer is a problem solver, not just someone who makes things pretty. My mentor Emmanuel Ekweolu put it this way: "I'm a problem solver, not a graphic designer. I'm the needed, not the needy." And in my words: "I don't just make things look good. I make the message clearer."
 
 Strategic designers solve problems; graphic designers push pixels. "Creative means you think, you create." Many graphic designers "are good at pushing pixels. They are not good at strategy and storytelling." I know some designers will push back on this.
 
@@ -53,28 +53,28 @@ Let AI do the build and keep your focus on the craft. "AI could do this. Why don
 
 # Growth and mindset
 
-Be known for one thing first. Go deep before you go wide: "Get crazily good at it, which means you are going deep." Then add skills that support it. Everything else is an upsell.
+Be known for one thing first. Emmanuel Asiama Donkor told me to go deep before you go wide: "Get crazily good at it, which means you are going deep." Then add skills that support it. Everything else is an upsell.
 
-Build the personal brand before the business. "People will know me before they know my business."
+Build the personal brand before the business. That was Emmanuel Asiama Donkor's advice when I was planning my agency, Son Studeos: "People will know me before they know my business."
 
 Value first, with terms. "What am I giving out? Not what am I getting." But giving value with no contract left me exposed: "I was so focused on value, I was vulnerable." Now I give value with a contract and at least half paid upfront.
 
-Association over money, early on. "I don't care about working for free. What I care about is association." "When you are in a room where six people are millionaires and you are the seventh person, you become the seventh millionaire."
+Association over money, early on. I worked three months unpaid at Konnected Minds before they started paying me. "I don't care about working for free. What I care about is association." "When you are in a room where six people are millionaires and you are the seventh person, you become the seventh millionaire."
 
-Desire comes first. "The first step towards success was desire." When I decide I want something, I act on it the same day.
+Desire comes first. "The first step towards success was desire." At a Konnected Minds event at GCTU I decided, "I'm going to work with Derrick Abaitey," and I sent him designs that same night.
 
 Invest in learning before comfort. In 2023 I spent about half of my salary on courses. "I was so hungry. Hungry to learn, hungry for knowledge."
 
-Skills over certificates. What I care about is the skill I can use, not the paper.
+Skills over certificates. "I was coming to school to learn my skills, not to come and get a degree."
 
 Skill beats shortcuts. I stopped chasing make-money-online schemes in 2024 and focused on one skill I could sell to clients.
 
-Focus on what you can control. "There are some things you can control, and some that you cannot control."
+Focus on what you can control. I overheard Uncle Foster say it on a phone call: "There are some things you can control, and some that you cannot control."
 
-What you listen to every day shapes you, so grow your inputs as you grow. "I learned to consume the right content."
+What you listen to every day shapes you, so grow your inputs as you grow. "I learned to consume the right content." It started with Dr. Myles Munroe talks every morning at Uncle Foster's, then people further ahead like Derrick Abaitey.
 
-Who you keep around you shapes where you end up. Look up to people who can pull you up, not only down. I put myself around people in better environments.
+Who you keep around you shapes where you end up. Look up to people who can pull you up, not only down. I put myself around people in better environments. "When you are in a room where six people are millionaires and you are the seventh person, you become the seventh millionaire."
 
 Most of what you learn, you learn by watching. "90% we learn by observation."
 
-Confidence can be learned. I learned posture, grooming and how to carry myself step by step from a book, practising one page at a time.
+Confidence can be learned. I learned posture, grooming and how to carry myself step by step from Pascal Brenya's book, Think Differently, practising one page at a time.
