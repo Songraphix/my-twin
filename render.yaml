@@ -1,0 +1,34 @@
+# render.yaml - tells Render how to run the WhatsApp + Telegram webhook (webhook.py).
+# In Render: New > Blueprint > pick this repo. Render reads this file and asks
+# you for every secret marked "sync: false". Free plan: sleeps after 15 quiet
+# minutes and takes about a minute to wake up.
+services:
+  - type: web
+    name: my-twin-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn webhook:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 30
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: TWIN_NAME
+        value: "Joseph's twin"
+      # Secrets: Render asks you for these when you create the Blueprint.
+      - key: GROQ_API_KEY
+        sync: false
+      # WhatsApp through Meta (CHAT-APPS.md Part A). Leave empty until you get there.
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      # Telegram (CHAT-APPS.md Part B). Leave empty until you get there.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_SECRET
+        sync: false
