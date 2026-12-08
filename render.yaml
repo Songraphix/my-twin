@@ -21,6 +21,9 @@ services:
       # Secrets: Render asks you for these when you create the Blueprint.
       - key: GROQ_API_KEY
         sync: false
+      # Live search of your own pages (optional, free at tavily.com).
+      - key: TAVILY_API_KEY
+        sync: false
       # WhatsApp through Meta (CHAT-APPS.md Part A). Leave empty until you get there.
       - key: WHATSAPP_TOKEN
         sync: false
@@ -49,4 +52,6 @@ services:
       - key: TWIN_NAME
         value: "KraitiveSon"
       - key: GROQ_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
         sync: false

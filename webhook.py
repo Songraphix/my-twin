@@ -28,7 +28,7 @@ from flask import Flask, abort, request
 from twilio.request_validator import RequestValidator
 from twilio.twiml.messaging_response import MessagingResponse
 
-from twin import DigitalTwin
+from twin import DigitalTwin, TwinError, read_image, with_image
 
 app = Flask(__name__)
 twin = DigitalTwin()
@@ -93,16 +93,24 @@ def already_handled(message_id):
         return False
 
 
-def answer_for(person, text, has_media=False, channel="whatsapp"):
-    """The shared logic for every door: rate limit, media, reset, memory, twin."""
+def answer_for(person, text, has_media=False, channel="whatsapp", image=None):
+    """The shared logic for every door: rate limit, media, reset, memory, twin.
+
+    image is the photo's bytes when someone sends a picture or screenshot.
+    """
     with lock:
         forget_old_chats()
         last_seen[person] = time.time()
         limited = is_rate_limited(person)
     if limited:
         return "You're sending messages quickly 🙂 Give me a minute, then try again."
-    if has_media and not text:
-        return "I can only read text for now. Please type your question."
+    if image:
+        try:
+            text = with_image(text, read_image(image))
+        except TwinError as e:
+            return f"Sorry, I couldn't read that image. ({e})"
+    elif has_media and not text:
+        return "I can read text and images for now. Please type your question or send a photo."
     if text.lower() in RESET_WORDS:
         conversations.pop(person, None)
         return "Fresh start. What would you like to ask?"
@@ -111,6 +119,24 @@ def answer_for(person, text, has_media=False, channel="whatsapp"):
     history += [{"role": "user", "content": text}, {"role": "assistant", "content": answer}]
     conversations[person] = history[-20:]  # keep memory small
     return answer
+
+
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+
+
+def download(url, headers=None, auth=None):
+    """Fetch a photo someone sent. Returns the bytes, or None if it fails or is too big."""
+    if not url:
+        return None
+    try:
+        r = requests.get(url, headers=headers, auth=auth if auth and all(auth) else None, timeout=15)
+    except requests.RequestException as e:
+        print(f"Image download failed: {e.__class__.__name__}", flush=True)
+        return None
+    if r.status_code >= 400 or len(r.content) > MAX_IMAGE_BYTES:
+        print(f"Image download failed ({r.status_code}, {len(r.content)} bytes)", flush=True)
+        return None
+    return r.content
 
 
 def run_in_background(fn, *args):
@@ -152,7 +178,11 @@ def twilio_webhook():
     person = "twilio:" + request.form.get("From", "")
     text = request.form.get("Body", "").strip()
     has_media = int(request.form.get("NumMedia", 0) or 0) > 0
-    answer = answer_for(person, text, has_media)
+    image = None
+    if has_media and request.form.get("MediaContentType0", "").startswith("image/"):
+        image = download(request.form.get("MediaUrl0", ""),
+                         auth=(setting("TWILIO_ACCOUNT_SID"), setting("TWILIO_AUTH_TOKEN")))
+    answer = answer_for(person, text, has_media, image=image)
     reply = MessagingResponse()
     reply.message(format_for_mobile(answer))
     return str(reply), 200, {"Content-Type": "application/xml"}
@@ -191,8 +221,19 @@ def send_whatsapp(to, text):
         print(f"WhatsApp send failed ({r.status_code}): {r.text[:300]}", flush=True)
 
 
-def handle_whatsapp(sender, text, has_media):
-    send_whatsapp(sender, answer_for("meta:" + sender, text, has_media))
+def whatsapp_image(media_id):
+    """Meta sends an id; ask for the file's link, then download it with the same token."""
+    auth = {"Authorization": f"Bearer {setting('WHATSAPP_TOKEN', '')}"}
+    try:
+        info = requests.get(graph_url(media_id), headers=auth, timeout=15).json()
+    except (requests.RequestException, ValueError):
+        return None
+    return download(info.get("url", ""), headers=auth)
+
+
+def handle_whatsapp(sender, text, has_media, media_id=None):
+    image = whatsapp_image(media_id) if media_id else None
+    send_whatsapp(sender, answer_for("meta:" + sender, text, has_media, image=image))
 
 
 @app.route("/whatsapp", methods=["GET"])
@@ -216,8 +257,15 @@ def whatsapp_incoming():
             for msg in change.get("value", {}).get("messages", []):
                 if already_handled(msg.get("id")):
                     continue
-                text = (msg.get("text") or {}).get("body", "").strip() if msg.get("type") == "text" else ""
-                run_in_background(handle_whatsapp, msg.get("from", ""), text, msg.get("type") != "text")
+                kind = msg.get("type")
+                if kind == "text":
+                    text, media_id = (msg.get("text") or {}).get("body", "").strip(), None
+                elif kind == "image":  # a photo, with an optional caption
+                    text = (msg["image"].get("caption") or "").strip()
+                    media_id = msg["image"].get("id")
+                else:
+                    text, media_id = "", None
+                run_in_background(handle_whatsapp, msg.get("from", ""), text, kind != "text", media_id)
     return "OK", 200
 
 
@@ -236,12 +284,37 @@ def send_telegram(chat_id, text):
         print(f"Telegram send failed ({r.status_code}): {r.text[:300]}", flush=True)
 
 
-def handle_telegram(chat_id, text, has_media):
+def telegram_image(file_id):
+    """Telegram sends a file id; ask where the file is, then download it."""
+    token = setting("TELEGRAM_BOT_TOKEN", "")
+    try:
+        info = requests.get(f"https://api.telegram.org/bot{token}/getFile",
+                            params={"file_id": file_id}, timeout=15).json()
+    except (requests.RequestException, ValueError):
+        return None
+    path = (info.get("result") or {}).get("file_path")
+    return download(f"https://api.telegram.org/file/bot{token}/{path}") if path else None
+
+
+def send_typing(chat_id):
+    requests.post(f"https://api.telegram.org/bot{setting('TELEGRAM_BOT_TOKEN', '')}/sendChatAction",
+                  json={"chat_id": chat_id, "action": "typing"}, timeout=10)
+
+
+def handle_telegram(chat_id, text, has_media, file_id=None):
     if text == "/start":
         name = setting("TWIN_NAME", "my digital twin")
-        send_telegram(chat_id, f"Hi! I'm {name}, an AI twin. Ask me about my work, branding or my story.")
+        send_telegram(chat_id, f"Hi! I'm {name}, an AI twin. Ask me about my work, branding or my story. "
+                               "You can send me a photo or screenshot too.")
         return
-    send_telegram(chat_id, answer_for(f"telegram:{chat_id}", text, has_media, channel="telegram"))
+    image = None
+    if file_id:
+        try:
+            send_typing(chat_id)  # reading an image takes a few seconds
+        except requests.RequestException:
+            pass
+        image = telegram_image(file_id)
+    send_telegram(chat_id, answer_for(f"telegram:{chat_id}", text, has_media, channel="telegram", image=image))
 
 
 @app.route("/telegram", methods=["POST"])
@@ -253,8 +326,14 @@ def telegram_incoming():
     msg = update.get("message") or {}
     chat_id = (msg.get("chat") or {}).get("id")
     if chat_id is not None and not already_handled(f"tg{update.get('update_id')}"):
-        text = (msg.get("text") or "").strip()
-        run_in_background(handle_telegram, chat_id, text, not text)
+        text = (msg.get("text") or msg.get("caption") or "").strip()
+        file_id = None
+        if msg.get("photo"):  # Telegram sends a few sizes; the last is the biggest
+            file_id = msg["photo"][-1].get("file_id")
+        elif (msg.get("document") or {}).get("mime_type", "").startswith("image/"):
+            file_id = msg["document"].get("file_id")  # a screenshot sent "as a file"
+        has_media = bool(file_id) or not text
+        run_in_background(handle_telegram, chat_id, text, has_media, file_id)
     return "OK", 200
 
 

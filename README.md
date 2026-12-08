@@ -16,6 +16,14 @@ An AI twin built in the ATF AI School digital twin course.
 - `app.py` the web chat (Streamlit)
 - `webhook.py` the WhatsApp and Telegram bot (Meta Cloud API, Telegram, or Twilio)
 - `persona.md` and `knowledge/` who the twin is and what it knows
+- `sources.txt` your own pages on the web: what to read weekly and where live search may look
+- `sync_site.py` reads those pages into `knowledge/website.md` (GitHub Actions runs it every Monday)
+
+## What it can do beyond your notes
+
+- **Your website, kept fresh.** `sync_site.py` reads the `site:` pages in `sources.txt` (the whole sitemap if there is one) into `knowledge/website.md`. The `Sync website` workflow runs it every Monday at 06:00 UTC, or by hand from the Actions tab, and commits only when the text changed. That push redeploys the twin.
+- **Live search of your own pages.** With `TAVILY_API_KEY` set, the model may call `search_my_pages` when the notes don't cover a question (a new video, post or event). Only results whose link starts with a `search:` line in `sources.txt` are used, and the twin shares the link. No key, no search.
+- **Images.** People can add a photo or screenshot: the paperclip in the web chat, or a photo on Telegram or WhatsApp. A Groq vision model (`VISION_MODEL`, default `qwen/qwen3.8-27b`) describes it, and the twin answers in your voice. Free tier: about 1,000 images a day, but only 3 to 4 a minute.
 
 ## Where it runs (free)
 

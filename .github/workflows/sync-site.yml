@@ -1,0 +1,40 @@
+# Weekly website sync: reads the "site:" pages in sources.txt and refreshes
+# knowledge/website.md. If the text changed, it commits the file, and that push
+# redeploys the twin (Render and Streamlit), so it knows the new content.
+# Trigger: every Monday 06:00 UTC, or by hand (Actions > Sync website > Run workflow).
+# Done when: sync_site.py prints its run report and exits 0 (at least one page read).
+# Retries: each page is tried at most 3 times inside sync_site.py.
+name: Sync website
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests beautifulsoup4
+      - name: Read the pages
+        shell: bash  # pipefail: the run fails if sync_site.py fails, not just tee
+        run: python sync_site.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit if the website text changed
+        run: |
+          if git diff --quiet -- knowledge/website.md && [ -z "$(git ls-files --others -- knowledge/website.md)" ]; then
+            echo "No change, nothing to commit." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            git config user.name "twin-sync"
+            git config user.email "twin-sync@users.noreply.github.com"
+            git add knowledge/website.md
+            git commit -m "Weekly website sync"
+            git push
+          fi

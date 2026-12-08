@@ -1,0 +1,19 @@
+# sources.txt - the twin's own pages on the web.
+#
+# site:    a page (or a whole site) that sync_site.py reads and turns into
+#          knowledge/website.md. If the site has a sitemap.xml, every page in it
+#          is read (up to 40). Runs every Monday through GitHub Actions.
+# search:  where live search may look (needs TAVILY_API_KEY). Only results whose
+#          link starts with one of these are used, so the twin never quotes
+#          what other people wrote about you.
+#
+# When you put a real website on sonstudeos.com, add it to both lists, for example:
+#   site: https://sonstudeos.com
+#   search: sonstudeos.com
+
+site: https://linktr.ee/kraitiveson
+
+search: linktr.ee/kraitiveson
+search: youtube.com/@Son_Stu_dio
+search: instagram.com/kraitive_son
+search: tiktok.com/@kraitive_son

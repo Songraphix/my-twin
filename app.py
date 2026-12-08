@@ -10,6 +10,9 @@ live in .streamlit/config.toml; both colour sets are in MODES below.
 Before the first message the page shows a centred hero (the orb, a headline and
 starter questions). Once the chat starts, the hero folds away so the
 conversation gets the room.
+
+People can add a photo or screenshot with the paperclip in the chat box; a
+vision model reads it (twin.read_image) and the twin answers in Joseph's voice.
 """
 
 import base64
@@ -18,7 +21,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from twin import DigitalTwin
+from twin import DigitalTwin, TwinError, _as_jpeg, read_image, with_image
 
 EMAIL = "joseph@sonstudeos.com"
 LINKTREE = "https://linktr.ee/kraitiveson"
@@ -28,6 +31,7 @@ STARTERS = [  # (question, icon)
     ("What's the biggest project you've done?", ":material/workspace_premium:"),
     ("How can I work with you?", ":material/handshake:"),
 ]
+IMAGE_TYPES = ["png", "jpg", "jpeg", "webp"]
 
 # Colours for each mode, from the KS palette (Midnight, Navy, Royal, Electric,
 # Blue 400, Sky, Mist, Ivory, Slate). Orange (Ember) is only on the email button
@@ -381,28 +385,58 @@ if fresh:
                 st.rerun()
 
 
-def show(role, content):
-    with st.chat_message(role, avatar=TWIN_AVATAR if role == "assistant" else USER_AVATAR):
-        if role == "user":
+def show(m):
+    with st.chat_message(m["role"], avatar=TWIN_AVATAR if m["role"] == "assistant" else USER_AVATAR):
+        if m["role"] == "user":
             st.markdown('<span class="ks-user"></span>', unsafe_allow_html=True)
-        st.write(content)
+            if m.get("image"):
+                st.image(m["image"], width=220)
+        text = m.get("text", m["content"])  # an image message shows what was typed, not the description
+        if text:
+            st.write(text)
 
 
 for m in st.session_state.messages[1:]:  # the greeting is in the hero
-    show(m["role"], m["content"])
+    show(m)
 
-question = st.chat_input("Ask me anything about my work...") or pending
-if question:
+value = st.chat_input("Ask me anything, or add an image...", accept_file=True,
+                      file_type=IMAGE_TYPES, max_upload_size=8)
+if value:
+    question = {"text": (value.text or "").strip(),
+                "image": value.files[0].getvalue() if value.files else None}
+elif pending:
+    question = pending if isinstance(pending, dict) else {"text": pending, "image": None}
+else:
+    question = None
+
+if question and (question["text"] or question["image"]):
     if fresh:
         st.session_state.pending = question
         st.rerun()  # typed into the empty page: fold the hero away first
-    show("user", question)
+    text, image = question["text"], question["image"]
+    thumb = None
+    if image:
+        try:
+            thumb = _as_jpeg(image, longest=640)  # small copy to show in the chat
+        except TwinError:
+            pass
+    show({"role": "user", "content": text, "text": text, "image": thumb})
     with st.chat_message("assistant", avatar=TWIN_AVATAR):
-        with st.spinner("Thinking..."):
-            # Send earlier turns (minus the greeting) as memory.
-            answer = twin.reply(question, history=st.session_state.messages[1:])
+        with st.spinner("Looking at your image..." if image else "Thinking..."):
+            ask = text
+            answer = None
+            if image:
+                try:
+                    ask = with_image(text, read_image(image))
+                except TwinError as e:
+                    answer = f"Sorry, I couldn't read that image. ({e})"
+            if answer is None:
+                # Send earlier turns (minus the greeting) as memory: role and words only.
+                history = [{"role": m["role"], "content": m["content"]}
+                           for m in st.session_state.messages[1:]]
+                answer = twin.reply(ask, history=history)
         st.write(answer)
     st.session_state.messages += [
-        {"role": "user", "content": question},
+        {"role": "user", "content": ask, "text": text, "image": thumb},
         {"role": "assistant", "content": answer},
     ]
