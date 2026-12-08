@@ -12,7 +12,9 @@ starter questions). Once the chat starts, the hero folds away so the
 conversation gets the room.
 """
 
+import base64
 import os
+from pathlib import Path
 
 import streamlit as st
 
@@ -46,6 +48,7 @@ MODES = {
         "icon": "#0F45DA",
         "avatar": "#E6F1FF",
         "avatar_fig": "#4A97FE",
+        "photo_bg": "radial-gradient(90% 75% at 50% 30%, #FFFFFF 0%, #CDE4FF 45%, #4A97FE 100%)",
     },
     "dark": {
         "bg": "#0F111D",                        # Midnight
@@ -63,6 +66,7 @@ MODES = {
         "icon": "#4A97FE",
         "avatar": "#262C3D",
         "avatar_fig": "#8D9AAB",
+        "photo_bg": "radial-gradient(90% 75% at 50% 30%, #4A97FE 0%, #0F45DA 50%, #171C2A 100%)",
     },
 }
 
@@ -129,6 +133,10 @@ footer { display: none; }
 }
 .ks-brand { display: flex; align-items: center; gap: 12px; }
 .ks-brand .ks-orb { width: 36px; height: 36px; }
+.ks-face {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none;
+  background: var(--photo_bg); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--blue400);
+}
 .ks-brand-name { font-weight: 700; font-size: 17px; color: var(--text); line-height: 1.2; margin: 0; }
 .ks-brand-sub { font-size: 13px; color: var(--muted); line-height: 1.2; margin: 0; }
 .st-key-topbar label p { color: var(--muted); font-size: 14px; }
@@ -206,6 +214,11 @@ a[data-testid="stBaseLinkButton-secondary"] [data-testid="stIconMaterial"],
 .stButton button[kind="secondary"]:hover, a[data-testid="stBaseLinkButton-secondary"]:hover {
   border-color: var(--blue400); color: var(--text);
 }
+.ks-photo {
+  aspect-ratio: 1 / 1; border-radius: 24px; overflow: hidden; margin: 14px 0 4px;
+  background: var(--photo_bg); box-shadow: 0 10px 30px var(--shadow);
+}
+.ks-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
 .ks-side .ks-side-name { font-weight: 700; font-size: 20px; color: var(--text); margin: 8px 0 0; }
 .ks-side .ks-side-role { color: var(--accent); font-size: 15px; margin: 2px 0 14px; }
 .ks-side p { color: var(--muted); font-size: 15px; line-height: 1.55; }
@@ -236,6 +249,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--blue400) !impor
 }
 </style>
 """
+
+
+ASSETS = Path(__file__).parent / "assets"
+
+
+@st.cache_data
+def photo_uri(name="joseph.webp"):
+    """Joseph's portrait (background removed) as an inline image.
+    joseph.webp: head and shoulders for the sidebar; joseph-face.webp: face for the top bar."""
+    path = ASSETS / name
+    if not path.exists():
+        return ""
+    return "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
 def avatars(c):
@@ -297,9 +323,12 @@ with st.sidebar:
     if st.button("New chat", icon=":material/edit_square:", use_container_width=True):
         st.session_state.messages = st.session_state.messages[:1]
         st.rerun()
+    photo = photo_uri()
     st.markdown(
         '<div class="ks-side">'
-        '<p class="ks-side-name">Joseph Digba</p>'
+        + (f'<div class="ks-photo"><img src="{photo}" alt="Joseph Digba, smiling, in a navy '
+           'KraitiveSon sweatshirt"></div>' if photo else "")
+        + '<p class="ks-side-name">Joseph Digba</p>'
         '<p class="ks-side-role">Authority Brand Strategist, KraitiveSon</p>'
         "<p>I help experts build a clear brand around what they know, "
         "so they can help more people and grow their income over time.</p></div>",
@@ -317,8 +346,11 @@ with st.sidebar:
 
 with st.container(key="topbar", horizontal=True, horizontal_alignment="distribute",
                   vertical_alignment="center"):
+    face = (f'<img class="ks-face" src="{photo_uri("joseph-face.webp")}" alt="">'
+            if photo_uri("joseph-face.webp")
+            else '<div class="ks-orb" aria-hidden="true"></div>')
     st.markdown(
-        '<div class="ks-brand"><div class="ks-orb" aria-hidden="true"></div><div>'
+        f'<div class="ks-brand">{face}<div>'
         '<p class="ks-brand-name">Joseph Digba</p>'
         '<p class="ks-brand-sub">AI twin of the Authority Brand Strategist</p></div></div>',
         unsafe_allow_html=True, width="content",
