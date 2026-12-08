@@ -1,7 +1,10 @@
-# render.yaml - tells Render how to run the WhatsApp + Telegram webhook (webhook.py).
+# render.yaml - tells Render how to run your twin. Two free services:
+#   my-twin-bot   the WhatsApp + Telegram webhook (webhook.py)
+#   my-twin-web   the web chat (app.py), so it can live on your own domain
 # In Render: New > Blueprint > pick this repo. Render reads this file and asks
-# you for every secret marked "sync: false". Free plan: sleeps after 15 quiet
-# minutes and takes about a minute to wake up.
+# you for every secret marked "sync: false". Free plan: each service sleeps after
+# 15 quiet minutes and takes about a minute to wake up. Both share the free
+# 750 hours a month, which is plenty because sleeping services use none.
 services:
   - type: web
     name: my-twin-bot
@@ -31,4 +34,19 @@ services:
       - key: TELEGRAM_BOT_TOKEN
         sync: false
       - key: TELEGRAM_SECRET
+        sync: false
+
+  - type: web
+    name: my-twin-web
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: TWIN_NAME
+        value: "KraitiveSon"
+      - key: GROQ_API_KEY
         sync: false
