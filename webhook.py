@@ -47,6 +47,12 @@ FORGET_AFTER = 24 * 3600  # forget a chat after a day of silence
 RESET_WORDS = ("reset", "restart", "new chat", "/reset")
 
 
+def setting(name, default=""):
+    """Read a setting from the environment, ignoring stray spaces or line
+    breaks that sneak in when you paste a key into Render or Streamlit."""
+    return (os.getenv(name) or default).strip()
+
+
 def format_for_mobile(text, limit=1000):
     """Week 4.4 mobile rules: no markdown symbols, no walls of text."""
     text = re.sub(r"^#+\s*", "", text, flags=re.MULTILINE)        # headings
@@ -115,9 +121,9 @@ def run_in_background(fn, *args):
 @app.route("/")
 def home():
     doors = ["Twilio: POST /webhook"]
-    if os.getenv("WHATSAPP_TOKEN"):
+    if setting("WHATSAPP_TOKEN"):
         doors.append("Meta WhatsApp: /whatsapp")
-    if os.getenv("TELEGRAM_BOT_TOKEN"):
+    if setting("TELEGRAM_BOT_TOKEN"):
         doors.append("Telegram: /telegram")
     return "Digital twin webhook is running. " + " | ".join(doors)
 
@@ -131,8 +137,8 @@ def request_is_from_twilio():
     PUBLIC_URL must be the exact webhook URL you pasted into Twilio,
     for example https://yourname-my-twin-whatsapp.hf.space/webhook
     """
-    token = os.getenv("TWILIO_AUTH_TOKEN")
-    public_url = os.getenv("PUBLIC_URL")
+    token = setting("TWILIO_AUTH_TOKEN")
+    public_url = setting("PUBLIC_URL")
     if not token or not public_url:
         return True  # not configured yet (fine for a first local test)
     validator = RequestValidator(token)
@@ -161,11 +167,11 @@ def twilio_webhook():
 #   GRAPH_API_VERSION         optional, default v26.0
 # ---------------------------------------------------------------------------
 def graph_url(path):
-    return f"https://graph.facebook.com/{os.getenv('GRAPH_API_VERSION', 'v26.0')}/{path}"
+    return f"https://graph.facebook.com/{setting('GRAPH_API_VERSION', 'v26.0')}/{path}"
 
 
 def request_is_from_meta():
-    secret = os.getenv("META_APP_SECRET")
+    secret = setting("META_APP_SECRET")
     if not secret:
         return True  # not configured yet (fine for a first test)
     expected = "sha256=" + hmac.new(secret.encode(), request.get_data(), hashlib.sha256).hexdigest()
@@ -174,8 +180,8 @@ def request_is_from_meta():
 
 def send_whatsapp(to, text):
     r = requests.post(
-        graph_url(f"{os.getenv('WHATSAPP_PHONE_NUMBER_ID', '')}/messages"),
-        headers={"Authorization": f"Bearer {os.getenv('WHATSAPP_TOKEN', '')}"},
+        graph_url(f"{setting('WHATSAPP_PHONE_NUMBER_ID', '')}/messages"),
+        headers={"Authorization": f"Bearer {setting('WHATSAPP_TOKEN', '')}"},
         json={"messaging_product": "whatsapp", "to": to, "type": "text",
               "text": {"body": format_for_mobile(text)}},
         timeout=15,
@@ -192,7 +198,7 @@ def handle_whatsapp(sender, text, has_media):
 @app.route("/whatsapp", methods=["GET"])
 def whatsapp_verify():
     """Meta calls this once when you click 'Verify and save' on the webhook."""
-    expected = os.getenv("WHATSAPP_VERIFY_TOKEN")
+    expected = setting("WHATSAPP_VERIFY_TOKEN")
     if (expected and request.args.get("hub.mode") == "subscribe"
             and hmac.compare_digest(request.args.get("hub.verify_token", ""), expected)):
         return request.args.get("hub.challenge", ""), 200
@@ -222,7 +228,7 @@ def whatsapp_incoming():
 # ---------------------------------------------------------------------------
 def send_telegram(chat_id, text):
     r = requests.post(
-        f"https://api.telegram.org/bot{os.getenv('TELEGRAM_BOT_TOKEN', '')}/sendMessage",
+        f"https://api.telegram.org/bot{setting('TELEGRAM_BOT_TOKEN', '')}/sendMessage",
         json={"chat_id": chat_id, "text": format_for_mobile(text, limit=3500)},
         timeout=15,
     )
@@ -232,7 +238,7 @@ def send_telegram(chat_id, text):
 
 def handle_telegram(chat_id, text, has_media):
     if text == "/start":
-        name = os.getenv("TWIN_NAME", "my digital twin")
+        name = setting("TWIN_NAME", "my digital twin")
         send_telegram(chat_id, f"Hi! I'm {name}, an AI twin. Ask me about my work, branding or my story.")
         return
     send_telegram(chat_id, answer_for(f"telegram:{chat_id}", text, has_media, channel="telegram"))
@@ -240,7 +246,7 @@ def handle_telegram(chat_id, text, has_media):
 
 @app.route("/telegram", methods=["POST"])
 def telegram_incoming():
-    secret = os.getenv("TELEGRAM_SECRET")
+    secret = setting("TELEGRAM_SECRET")
     if secret and not hmac.compare_digest(request.headers.get("X-Telegram-Bot-Api-Secret-Token", ""), secret):
         abort(403)
     update = request.get_json(silent=True) or {}
