@@ -3,6 +3,8 @@
 # site:    a page (or a whole site) that sync_site.py reads and turns into
 #          knowledge/website.md. If the site has a sitemap.xml, every page in it
 #          is read (up to 40). Runs every Monday through GitHub Actions.
+# youtube_feed:  your YouTube channel id (starts with UC). The twin reads your latest
+#          uploads live from YouTube's free feed, no key needed.
 # search:  where live search may look (needs TAVILY_API_KEY). Only results whose
 #          link starts with one of these are used, so the twin never quotes
 #          what other people wrote about you.
@@ -13,7 +15,11 @@
 
 site: https://linktr.ee/kraitiveson
 
+youtube_feed: UC4_sjgs91EdaaO_CNHEbLuQ
+
 search: linktr.ee/kraitiveson
+search: linkedin.com/in/joseph-digba
+search: linkedin.com/posts/joseph-digba
 search: youtube.com/@Son_Stu_dio
 search: instagram.com/kraitive_son
 search: tiktok.com/@kraitive_son
