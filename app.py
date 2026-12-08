@@ -40,6 +40,7 @@ MODES = {
         "border": "#DCE6F5",
         "accent": "#0F45DA",                    # Royal: links, italic line
         "glass": "rgba(255, 255, 255, 0.72)",
+        "bar": "rgba(255, 255, 255, 0.92)",
         "glass_border": "rgba(15, 69, 218, 0.14)",
         "shadow": "rgba(15, 69, 218, 0.14)",
         "icon": "#0F45DA",
@@ -56,6 +57,7 @@ MODES = {
         "border": "#262C3D",                    # Ink 800
         "accent": "#CDE4FF",                    # Sky
         "glass": "rgba(23, 28, 42, 0.72)",      # Navy
+        "bar": "rgba(15, 17, 29, 0.92)",
         "glass_border": "rgba(205, 228, 255, 0.14)",
         "shadow": "rgba(1, 118, 253, 0.28)",
         "icon": "#4A97FE",
@@ -83,7 +85,7 @@ BRAND_CSS = """
 header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stBottom"] > div { background: linear-gradient(to top, var(--bg) 70%, transparent); }
 footer { display: none; }
-.block-container { max-width: 780px; padding-top: 1.5rem; padding-bottom: 6rem; }
+.block-container { max-width: 780px; padding-top: 3.5rem; padding-bottom: 6rem; }
 [data-testid="stSidebarCollapseButton"] *, [data-testid="stExpandSidebarButton"] * { color: var(--muted) !important; }
 
 /* The orb: the twin's face. Soft blue light swirling inside a glass ball. */
@@ -115,8 +117,16 @@ footer { display: none; }
   50% { box-shadow: 0 0 76px 12px rgba(1,118,253,.45), 0 0 170px 40px rgba(74,151,254,.24); }
 }
 
-/* Top bar: brand on the left, dark mode switch on the right. */
-.st-key-topbar { align-items: center; margin-bottom: 1.25rem; }
+/* Top bar: brand on the left, dark mode switch on the right. It sticks just
+   below Streamlit's own header strip, where Cloud puts the owner toolbar
+   (Share, GitHub...). Under that strip the switch could not be clicked. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-topbar) {
+  position: sticky; top: 3.75rem; z-index: 100; margin-bottom: 1.25rem;
+}
+.st-key-topbar {
+  align-items: center; padding: 8px 12px; border-radius: 999px; background: var(--bar);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
 .ks-brand { display: flex; align-items: center; gap: 12px; }
 .ks-brand .ks-orb { width: 36px; height: 36px; }
 .ks-brand-name { font-weight: 700; font-size: 17px; color: var(--text); line-height: 1.2; margin: 0; }
@@ -205,10 +215,15 @@ footer { display: none; }
 
 /* Keyboard focus stays visible everywhere. */
 button:focus-visible, a:focus-visible { outline: 2px solid var(--blue400) !important; outline-offset: 2px; }
+@media (max-height: 820px) and (min-width: 641px) {
+  .ks-orb-big { width: 80px; height: 80px; margin: 6px auto 16px; }
+  .ks-intro { margin-bottom: 18px; }
+}
 @media (max-width: 640px) {
-  .block-container { padding-top: 3rem; }
-  .ks-orb-big { width: 72px; height: 72px; margin: 4px auto 16px; }
-  .st-key-topbar { margin-bottom: .5rem; }
+  .block-container { padding-top: 3.5rem; }
+  .ks-orb-big { display: none; }
+  .ks-hello { margin-top: 12px; }
+  [data-testid="stLayoutWrapper"]:has(> .st-key-topbar) { margin-bottom: .5rem; }
   .ks-intro { margin-bottom: 18px; }
   .st-key-starters .stButton button[kind="secondary"] { min-height: 42px; }
   .ks-brand-sub { display: none; }
