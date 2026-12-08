@@ -200,6 +200,9 @@ footer { display: none; }
 .stButton button[kind="secondary"], a[data-testid="stBaseLinkButton-secondary"] {
   background: var(--glass); color: var(--text); border: 1px solid var(--border); border-radius: 999px;
 }
+a[data-testid="stBaseLinkButton-secondary"] *, .stButton button[kind="secondary"] * { color: var(--text) !important; }
+a[data-testid="stBaseLinkButton-secondary"] [data-testid="stIconMaterial"],
+.stButton button[kind="secondary"] [data-testid="stIconMaterial"] { color: var(--icon) !important; }
 .stButton button[kind="secondary"]:hover, a[data-testid="stBaseLinkButton-secondary"]:hover {
   border-color: var(--blue400); color: var(--text);
 }
