@@ -3,9 +3,13 @@ app.py - the web chat for your digital twin (Week 4.1: Streamlit).
 
 Run on your laptop:   streamlit run app.py
 
-Styled in the KraitiveSon brand. Light (Ivory theme) is the default; the
-"Dark mode" switch repaints it in the Midnight theme. Fonts and the light
-colours live in .streamlit/config.toml; both colour sets are in MODES below.
+Styled in the KraitiveSon blues. Light (white with Sky glows) is the default;
+the "Dark mode" switch repaints it in Midnight. Fonts and the base light colours
+live in .streamlit/config.toml; both colour sets are in MODES below.
+
+Before the first message the page shows a centred hero (the orb, a headline and
+starter questions). Once the chat starts, the hero folds away so the
+conversation gets the room.
 """
 
 import os
@@ -16,42 +20,45 @@ from twin import DigitalTwin
 
 EMAIL = "joseph@sonstudeos.com"
 LINKTREE = "https://linktr.ee/kraitiveson"
-STARTERS = [
-    "Who do you help?",
-    "How did you get into design?",
-    "What's the biggest project you've done?",
-    "How can I work with you?",
+STARTERS = [  # (question, icon)
+    ("Who do you help?", ":material/groups:"),
+    ("How did you get into design?", ":material/brush:"),
+    ("What's the biggest project you've done?", ":material/workspace_premium:"),
+    ("How can I work with you?", ":material/handshake:"),
 ]
 
-# Colours for each mode, all from the KS design system.
+# Colours for each mode, from the KS palette (Midnight, Navy, Royal, Electric,
+# Blue 400, Sky, Mist, Ivory, Slate). Orange (Ember) is only on the email button.
 MODES = {
-    "light": {  # Ivory theme
-        "bg": "#F6F2EA",       # Ivory
-        "side": "#E9E2D4",     # Sand
-        "field": "#FFFFFF",    # chat box and plain buttons
-        "text": "#0F111D",     # Midnight
-        "muted": "#4A5666",    # Slate 700
-        "border": "#D6CDBB",
-        "link": "#0F45DA",     # Royal
-        "tag": "#0F45DA",
-        "headline": "#0F45DA", # Royal (Sky is unreadable on Ivory)
-        "chip": "#E6F1FF",     # Mist
-        "chip_text": "#0F45DA",
-        "avatar": "#E9E2D4",
-        "avatar_fig": "#627182",
+    "light": {
+        "bg": "#FFFFFF",
+        "glow1": "rgba(205, 228, 255, 0.85)",   # Sky
+        "glow2": "rgba(230, 241, 255, 0.95)",   # Mist
+        "side": "#F7FAFF",
+        "text": "#0F111D",                      # Midnight
+        "muted": "#4A5666",                     # Slate 700
+        "border": "#DCE6F5",
+        "accent": "#0F45DA",                    # Royal: links, italic line
+        "glass": "rgba(255, 255, 255, 0.72)",
+        "glass_border": "rgba(15, 69, 218, 0.14)",
+        "shadow": "rgba(15, 69, 218, 0.14)",
+        "icon": "#0F45DA",
+        "avatar": "#E6F1FF",
+        "avatar_fig": "#4A97FE",
     },
-    "dark": {  # Midnight theme
-        "bg": "#0F111D",       # Midnight
-        "side": "#171C2A",     # Navy
-        "field": "#171C2A",
-        "text": "#F6F2EA",     # Ivory
-        "muted": "#8D9AAB",    # Slate 300
-        "border": "#262C3D",   # Ink 800
-        "link": "#4A97FE",     # Blue 400
-        "tag": "#CDE4FF",      # Sky
-        "headline": "#CDE4FF", # Sky
-        "chip": "#171C2A",
-        "chip_text": "#CDE4FF",
+    "dark": {
+        "bg": "#0F111D",                        # Midnight
+        "glow1": "rgba(1, 118, 253, 0.28)",     # Electric
+        "glow2": "rgba(15, 69, 218, 0.22)",     # Royal
+        "side": "#141826",
+        "text": "#F6F2EA",                      # Ivory
+        "muted": "#8D9AAB",                     # Slate 300
+        "border": "#262C3D",                    # Ink 800
+        "accent": "#CDE4FF",                    # Sky
+        "glass": "rgba(23, 28, 42, 0.72)",      # Navy
+        "glass_border": "rgba(205, 228, 255, 0.14)",
+        "shadow": "rgba(1, 118, 253, 0.28)",
+        "icon": "#4A97FE",
         "avatar": "#262C3D",
         "avatar_fig": "#8D9AAB",
     },
@@ -59,105 +66,171 @@ MODES = {
 
 BRAND_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
 
-:root { --royal: #0F45DA; --ember: #ED6C25; --ivory: #F6F2EA; --midnight: #0F111D; }
+:root { --royal: #0F45DA; --electric: #0176FD; --blue400: #4A97FE; --sky: #CDE4FF;
+        --ember: #ED6C25; --ivory: #F6F2EA; --midnight: #0F111D; }
 
-/* Page, sidebar and chat bar follow the chosen mode. */
-.stApp, header[data-testid="stHeader"], [data-testid="stBottom"] > div { background: var(--bg); }
-.stApp { color: var(--text); }
+/* Page: soft blue light coming in from the top corners. */
+.stApp {
+  background:
+    radial-gradient(55% 45% at 85% -5%, var(--glow1), transparent 70%),
+    radial-gradient(45% 40% at 5% 10%, var(--glow2), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+}
 header[data-testid="stHeader"] { background: transparent; }
-[data-testid="stSidebar"], [data-testid="stSidebar"] > div { background: var(--side); }
-[data-testid="stSidebar"] { border-right: 1px solid var(--border); }
-[data-testid="stSidebarCollapseButton"] *, [data-testid="stExpandSidebarButton"] * { color: var(--muted) !important; }
+[data-testid="stBottom"] > div { background: linear-gradient(to top, var(--bg) 70%, transparent); }
 footer { display: none; }
-.block-container { max-width: 760px; padding-top: 2.5rem; padding-bottom: 5rem; }
+.block-container { max-width: 780px; padding-top: 1.5rem; padding-bottom: 6rem; }
+[data-testid="stSidebarCollapseButton"] *, [data-testid="stExpandSidebarButton"] * { color: var(--muted) !important; }
 
-/* Hero: the one loud thing on the page, in blue. */
-.st-key-toprow { align-items: center; }
-.ks-tag {
-  display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 13px;
-  color: var(--tag); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px;
+/* The orb: the twin's face. Soft blue light swirling inside a glass ball. */
+.ks-orb { position: relative; border-radius: 50%; flex: none; overflow: hidden; background: #0F45DA; }
+.ks-orb::before {
+  content: ""; position: absolute; inset: -20%; border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255,255,255,.95) 0, rgba(255,255,255,0) 18%),
+    radial-gradient(circle at 72% 30%, rgba(74,151,254,.95) 0, rgba(74,151,254,0) 38%),
+    radial-gradient(circle at 25% 72%, rgba(1,118,253,.95) 0, rgba(1,118,253,0) 40%),
+    radial-gradient(circle at 70% 78%, rgba(205,228,255,.9) 0, rgba(205,228,255,0) 30%),
+    radial-gradient(circle at 50% 50%, #0176FD 0, #0F45DA 70%);
+  animation: ks-swirl 16s linear infinite;
 }
-.stMarkdown h1.ks-statement, .stMarkdown h1.ks-statement span {
-  font-family: 'Instrument Serif', Georgia, serif !important; font-style: italic; font-weight: 400 !important;
-  color: var(--headline) !important; font-size: clamp(40px, 7vw, 60px); line-height: 1.02;
-  letter-spacing: -0.01em; padding: 0; margin: 4px 0 14px; max-width: 16ch;
+.ks-orb::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  box-shadow: inset -6px -8px 16px rgba(15,17,29,.45), inset 3px 4px 10px rgba(255,255,255,.55);
 }
-.ks-statement [data-testid="stHeaderActionElements"] { display: none; }
-.ks-intro { color: var(--text); font-size: 17px; line-height: 1.55; max-width: 52ch; margin: 0; }
-.ks-intro strong { color: var(--text); font-weight: 700; }
-.ks-intro a, .ks-side a { color: var(--link); text-underline-offset: 3px; }
-.stMarkdown hr.ks-rule { border: 0; border-top: 1px solid var(--border) !important; background: none; height: 0; margin: 24px 0 4px; }
+.ks-orb-big {
+  width: 112px; height: 112px; margin: 28px auto 26px; overflow: visible;
+  box-shadow: 0 0 60px 8px rgba(1,118,253,.35), 0 0 140px 30px rgba(74,151,254,.18);
+  animation: ks-breathe 7s ease-in-out infinite;
+}
+.ks-orb-big::before { inset: 0; }
+.ks-orb-big::after { box-shadow: inset -12px -16px 30px rgba(15,17,29,.45), inset 6px 8px 18px rgba(255,255,255,.55); }
+@keyframes ks-swirl { to { transform: rotate(360deg); } }
+@keyframes ks-breathe {
+  0%, 100% { box-shadow: 0 0 60px 8px rgba(1,118,253,.35), 0 0 140px 30px rgba(74,151,254,.18); }
+  50% { box-shadow: 0 0 76px 12px rgba(1,118,253,.45), 0 0 170px 40px rgba(74,151,254,.24); }
+}
 
-/* Dark mode switch. */
-.st-key-toprow label p { color: var(--muted); font-size: 14px; }
-.st-key-toprow label:has(input:not(:checked)) > div:not([data-testid="stWidgetLabel"]) { background: var(--muted); }
+/* Top bar: brand on the left, dark mode switch on the right. */
+.st-key-topbar { align-items: center; margin-bottom: 1.25rem; }
+.ks-brand { display: flex; align-items: center; gap: 12px; }
+.ks-brand .ks-orb { width: 36px; height: 36px; }
+.ks-brand-name { font-weight: 700; font-size: 17px; color: var(--text); line-height: 1.2; margin: 0; }
+.ks-brand-sub { font-size: 13px; color: var(--muted); line-height: 1.2; margin: 0; }
+.st-key-topbar label p { color: var(--muted); font-size: 14px; }
+.st-key-topbar label:has(input:not(:checked)) > div:not([data-testid="stWidgetLabel"]) { background: var(--muted); }
 
-/* Starter questions. */
+/* Hero (empty state only). */
+.ks-hero { text-align: center; }
+.ks-hello { color: var(--muted); font-size: 16px; margin: 0 0 6px; }
+.stMarkdown h1.ks-headline, .stMarkdown h1.ks-headline span {
+  font-family: 'Instrument Serif', Georgia, serif !important; font-weight: 400 !important;
+  color: var(--text) !important; font-size: clamp(38px, 6.5vw, 56px); line-height: 1.05;
+  letter-spacing: -0.01em; padding: 0; margin: 0 auto 14px; text-align: center;
+}
+.ks-headline em { font-style: italic; color: var(--accent); }
+.ks-headline [data-testid="stHeaderActionElements"] { display: none; }
+.ks-intro { color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 46ch; margin: 0 auto 26px; }
+.ks-intro a, .ks-side a { color: var(--accent); text-underline-offset: 3px; }
+
+/* Starter questions: glass chips. */
+.st-key-starters { justify-content: center; }
 .st-key-starters .stButton button[kind="secondary"] {
-  background: var(--chip); color: var(--chip_text); border: 1px solid var(--border);
-  border-radius: 999px; min-height: 48px;
-  transition: border-color .2s ease, color .2s ease;
+  background: var(--glass); color: var(--text); border: 1px solid var(--glass_border);
+  border-radius: 999px; min-height: 46px; padding: 0 18px;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 18px var(--shadow);
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
-.st-key-starters .stButton button[kind="secondary"]:hover { border-color: var(--link); color: var(--text); }
-.st-key-starters button p { font-size: 15px; }
+.st-key-starters .stButton button[kind="secondary"]:hover {
+  border-color: var(--blue400); color: var(--text); transform: translateY(-1px);
+  box-shadow: 0 6px 24px var(--shadow);
+}
+.st-key-starters .stButton button p { font-size: 15px; }
+.st-key-starters .stButton button [data-testid="stIconMaterial"] { color: var(--icon); }
 
-/* Messages: the visitor's in a Royal bubble on the right, the twin's as plain text. */
-[data-testid="stChatMessage"] { background: transparent; padding: 0.75rem 0; gap: 0.75rem; }
+/* Messages: the visitor's in a blue gradient bubble on the right, the twin's as plain text. */
+[data-testid="stChatMessage"] { background: transparent; padding: 0.75rem 0; gap: 0.85rem; }
 [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { font-size: 17px; line-height: 1.6; color: var(--text); }
-[data-testid="stChatMessage"] a { color: var(--link); }
+[data-testid="stChatMessage"] a { color: var(--accent); }
 [data-testid="stChatMessage"]:has(.ks-user) { flex-direction: row-reverse; }
 [data-testid="stChatMessage"]:has(.ks-user) [data-testid="stChatMessageContent"] {
-  flex: 0 1 auto; max-width: 85%; margin: 0 0 0 auto !important; background: var(--royal);
-  padding: 10px 16px; border-radius: 18px 18px 4px 18px;
+  flex: 0 1 auto; max-width: 85%; margin: 0 0 0 auto !important;
+  background: linear-gradient(135deg, var(--electric), var(--royal));
+  padding: 10px 18px; border-radius: 20px 20px 6px 20px;
+  box-shadow: 0 6px 22px rgba(1,118,253,.25);
 }
-[data-testid="stChatMessage"]:has(.ks-user) p { color: var(--ivory); }
+[data-testid="stChatMessage"]:has(.ks-user) p { color: #FFFFFF; }
 .ks-user { display: none; }
 [data-testid="stSpinner"], [data-testid="stSpinner"] p { color: var(--muted); }
 
-/* Chat box. */
-[data-testid="stChatInput"] > div { background: var(--field); border-color: var(--border); }
-[data-testid="stChatInput"] > div:focus-within { border-color: var(--link); }
-[data-testid="stChatInput"] textarea { color: var(--text); }
-[data-testid="stChatInputSubmitButton"] { background: var(--border); color: var(--muted); }
+/* Chat box: a glass pill with a glowing send button. */
+[data-testid="stChatInput"] > div {
+  background: var(--glass); border: 1px solid var(--glass_border) !important; border-radius: 28px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 40px var(--shadow); padding-left: 8px;
+}
+[data-testid="stChatInput"] > div:focus-within { border-color: var(--blue400) !important; }
+[data-testid="stChatInput"] textarea { color: var(--text); font-size: 16px; }
 [data-testid="stChatInput"] textarea::placeholder { color: var(--muted); opacity: 1; }
-
-/* Plain buttons (links, new chat). */
-.stButton button[kind="secondary"], a[data-testid="stBaseLinkButton-secondary"] {
-  background: var(--field); color: var(--text); border-color: var(--border);
+[data-testid="stChatInputSubmitButton"] {
+  background: linear-gradient(135deg, var(--blue400), var(--royal)) !important; color: #FFFFFF !important;
+  border-radius: 50% !important; box-shadow: 0 0 18px rgba(1,118,253,.45);
 }
-.stButton button[kind="secondary"]:hover, a[data-testid="stBaseLinkButton-secondary"]:hover {
-  border-color: var(--link); color: var(--text);
-}
+[data-testid="stChatInputSubmitButton"]:disabled { opacity: .55; box-shadow: none; }
+[data-testid="stChatInputSubmitButton"] * { color: #FFFFFF !important; }
 
 /* Sidebar. */
-.ks-side .ks-side-name { font-weight: 700; font-size: 20px; color: var(--text); margin: 0; }
-.ks-side .ks-side-role { color: var(--link); font-size: 15px; margin: 2px 0 16px; }
+[data-testid="stSidebar"], [data-testid="stSidebar"] > div { background: var(--side); }
+[data-testid="stSidebar"] { border-right: 1px solid var(--border); }
+.stButton button[kind="secondary"], a[data-testid="stBaseLinkButton-secondary"] {
+  background: var(--glass); color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+}
+.stButton button[kind="secondary"]:hover, a[data-testid="stBaseLinkButton-secondary"]:hover {
+  border-color: var(--blue400); color: var(--text);
+}
+.ks-side .ks-side-name { font-weight: 700; font-size: 20px; color: var(--text); margin: 8px 0 0; }
+.ks-side .ks-side-role { color: var(--accent); font-size: 15px; margin: 2px 0 14px; }
 .ks-side p { color: var(--muted); font-size: 15px; line-height: 1.55; }
-/* Ember is kept to 5-10% of the page: this button and the twin's avatar. */
+/* Orange stays under 10% of the page: only this button. */
 .st-key-cta a[data-testid="stBaseLinkButton-primary"] {
-  background: var(--ember) !important; border-color: var(--ember) !important;
-  color: var(--midnight) !important; font-weight: 700;
+  background: var(--ember) !important; border-color: var(--ember) !important; border-radius: 999px;
+  color: var(--midnight) !important; font-weight: 700; box-shadow: 0 6px 20px rgba(237,108,37,.28);
 }
 .ks-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
 
 /* Keyboard focus stays visible everywhere. */
-button:focus-visible, a:focus-visible {
-  outline: 2px solid var(--link) !important; outline-offset: 2px;
+button:focus-visible, a:focus-visible { outline: 2px solid var(--blue400) !important; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .block-container { padding-top: 3rem; }
+  .ks-orb-big { width: 72px; height: 72px; margin: 4px auto 16px; }
+  .st-key-topbar { margin-bottom: .5rem; }
+  .ks-intro { margin-bottom: 18px; }
+  .st-key-starters .stButton button[kind="secondary"] { min-height: 42px; }
+  .ks-brand-sub { display: none; }
 }
-@media (max-width: 640px) { .block-container { padding-top: 4.5rem; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
 </style>
 """
 
 
 def avatars(c):
-    """Small round avatars: Ember with a J for the twin, a plain figure for the visitor."""
+    """The twin's avatar is a small orb; the visitor gets a plain figure."""
     twin = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-<circle cx="20" cy="20" r="20" fill="#ED6C25"/>
-<text x="20" y="28" text-anchor="middle" font-family="Georgia, serif" font-style="italic"
- font-size="24" fill="#0F111D">J</text></svg>"""
+<defs>
+ <radialGradient id="o" cx="35%" cy="30%" r="75%">
+  <stop offset="0" stop-color="#FFFFFF"/><stop offset=".18" stop-color="#CDE4FF"/>
+  <stop offset=".45" stop-color="#4A97FE"/><stop offset=".75" stop-color="#0176FD"/>
+  <stop offset="1" stop-color="#0F45DA"/>
+ </radialGradient>
+</defs>
+<circle cx="20" cy="20" r="19" fill="url(#o)"/></svg>"""
     user = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
 <circle cx="20" cy="20" r="20" fill="{c['avatar']}"/>
 <circle cx="20" cy="16" r="6" fill="{c['avatar_fig']}"/>
@@ -196,12 +269,16 @@ if password and not st.session_state.get("unlocked"):
     st.stop()
 
 # Session state: the chat history survives Streamlit's top-to-bottom reruns.
+# The greeting stays first in the history; the hero says it on screen.
 GREETING = (f"Hi, I'm {TWIN_NAME + ', ' if TWIN_NAME else ''}Joseph's AI twin. "
             "Ask me about my work, how I think about brands, or how I got here.")
 if "messages" not in st.session_state:
     st.session_state.messages = [{"role": "assistant", "content": GREETING}]
 
 with st.sidebar:
+    if st.button("New chat", icon=":material/edit_square:", use_container_width=True):
+        st.session_state.messages = st.session_state.messages[:1]
+        st.rerun()
     st.markdown(
         '<div class="ks-side">'
         '<p class="ks-side-name">Joseph Digba</p>'
@@ -211,31 +288,45 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     with st.container(key="cta"):
-        st.link_button("Email me about work", f"mailto:{EMAIL}", type="primary", use_container_width=True)
-    st.link_button("See all my links", LINKTREE, use_container_width=True)
+        st.link_button("Email me about work", f"mailto:{EMAIL}", type="primary",
+                       icon=":material/mail:", use_container_width=True)
+    st.link_button("See all my links", LINKTREE, icon=":material/link:", use_container_width=True)
     st.markdown(
         f'<p class="ks-note">This is an AI twin. It answers from {len(twin.chunks)} notes I wrote '
         "and can still get things wrong. For anything important, email the real me.</p>",
         unsafe_allow_html=True,
     )
-    if st.button("Start a new chat", use_container_width=True):
-        st.session_state.messages = st.session_state.messages[:1]
-        st.rerun()
 
-with st.container(key="toprow", horizontal=True, horizontal_alignment="distribute",
+with st.container(key="topbar", horizontal=True, horizontal_alignment="distribute",
                   vertical_alignment="center"):
-    st.markdown('<span class="ks-tag">AI twin</span>', unsafe_allow_html=True, width="content")
+    st.markdown(
+        '<div class="ks-brand"><div class="ks-orb" aria-hidden="true"></div><div>'
+        '<p class="ks-brand-name">Joseph Digba</p>'
+        '<p class="ks-brand-sub">AI twin of the Authority Brand Strategist</p></div></div>',
+        unsafe_allow_html=True, width="content",
+    )
     st.toggle("Dark mode", key="dark")
 
-st.markdown(
-    '<h1 class="ks-statement">Ask me about brands, design and how I got here.</h1>'
-    '<p class="ks-intro"><strong>Joseph Digba</strong>, the Authority Brand Strategist behind '
-    "KraitiveSon. My twin answers from my own notes, in my words. "
-    f'Want to work together? <a href="mailto:{EMAIL}">Email me</a> or '
-    f'<a href="{LINKTREE}" target="_blank">see all my links</a>.</p>'
-    '<hr class="ks-rule">',
-    unsafe_allow_html=True,
-)
+pending = st.session_state.pop("pending", None)
+fresh = len(st.session_state.messages) == 1 and not pending
+
+if fresh:
+    # Empty state: orb, headline, starter questions.
+    hello = f"Hi, I'm {TWIN_NAME}, Joseph's AI twin." if TWIN_NAME else "Hi, I'm Joseph's AI twin."
+    st.markdown(
+        '<div class="ks-hero"><div class="ks-orb ks-orb-big" aria-hidden="true"></div>'
+        f'<p class="ks-hello">{hello}</p>'
+        '<h1 class="ks-headline">Ask me about brands,<br><em>design and my story.</em></h1>'
+        '<p class="ks-intro">I answer from my own notes, in my words. '
+        f'Want to work together? <a href="mailto:{EMAIL}">Email me</a> or '
+        f'<a href="{LINKTREE}" target="_blank">see all my links</a>.</p></div>',
+        unsafe_allow_html=True,
+    )
+    with st.container(key="starters", horizontal=True, horizontal_alignment="center", gap="small"):
+        for q, icon in STARTERS:
+            if st.button(q, icon=icon, key=f"starter-{q}", width="content"):
+                st.session_state.pending = q
+                st.rerun()
 
 
 def show(role, content):
@@ -245,22 +336,14 @@ def show(role, content):
         st.write(content)
 
 
-for m in st.session_state.messages:
+for m in st.session_state.messages[1:]:  # the greeting is in the hero
     show(m["role"], m["content"])
 
-# Starter questions, only before the first message. A click is kept for one
-# rerun so the buttons disappear before the answer starts.
-pending = st.session_state.pop("pending", None)
-if len(st.session_state.messages) == 1 and not pending:
-    with st.container(key="starters"):
-        for row in range(0, len(STARTERS), 2):  # rows of two, so phones keep the order
-            for col, q in zip(st.columns(2), STARTERS[row:row + 2]):
-                if col.button(q, key=f"starter-{q}", use_container_width=True):
-                    st.session_state.pending = q
-                    st.rerun()
-
-question = st.chat_input("Ask me something...") or pending
+question = st.chat_input("Ask me anything about my work...") or pending
 if question:
+    if fresh:
+        st.session_state.pending = question
+        st.rerun()  # typed into the empty page: fold the hero away first
     show("user", question)
     with st.chat_message("assistant", avatar=TWIN_AVATAR):
         with st.spinner("Thinking..."):
@@ -271,5 +354,3 @@ if question:
         {"role": "user", "content": question},
         {"role": "assistant", "content": answer},
     ]
-    if len(st.session_state.messages) == 3:
-        st.rerun()  # first question typed in the box: redraw without the starter buttons
