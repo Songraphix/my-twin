@@ -1,0 +1,23 @@
+# KraitiveSon brand theme for the web chat (Midnight theme from the KS design system).
+# Streamlit Community Cloud reads this file from the repo, so the live app gets it too.
+
+[theme]
+base = "dark"
+backgroundColor = "#0F111D"          # Midnight
+secondaryBackgroundColor = "#171C2A" # Navy
+textColor = "#F6F2EA"                # Ivory
+primaryColor = "#ED6C25"             # Ember: the one accent, kept for actions
+linkColor = "#4A97FE"                # Blue 400: readable on Midnight
+borderColor = "#262C3D"              # Ink 800
+showWidgetBorder = true
+baseRadius = "12px"
+font = "Alan Sans:https://fonts.googleapis.com/css2?family=Alan+Sans:wght@400;500;700&display=swap"
+headingFont = "Alan Sans:https://fonts.googleapis.com/css2?family=Alan+Sans:wght@400;500;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#171C2A"          # Navy
+secondaryBackgroundColor = "#0F111D"
+
+[client]
+toolbarMode = "minimal"   # hide the developer menu for visitors
