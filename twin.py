@@ -59,6 +59,10 @@ class TwinError(Exception):
     """A problem we can explain to the user in plain words."""
 
 
+class ToolMixup(TwinError):
+    """The model tried to call a tool it wasn't offered (gpt-oss sometimes invents 'web.run')."""
+
+
 def _api_key():
     key = (os.getenv("GROQ_API_KEY") or "").strip()
     if not key:
@@ -123,8 +127,12 @@ def chat(messages, temperature=0.3, max_tokens=700, tools=None):
         raise TwinError("Groq rejected the API key. Check GROQ_API_KEY.")
     if r.status_code == 429:
         raise TwinError("Too many messages at once (Groq free-tier limit). Wait a minute and try again.")
+    if r.status_code == 400 and "tool_use_failed" in r.text:
+        print(f"[model] tool mix-up: {r.text[:300]}", flush=True)
+        raise ToolMixup("The model got its tools mixed up.")
     if r.status_code >= 400:
-        raise TwinError(f"The model returned an error ({r.status_code}): {r.text[:200]}")
+        print(f"[model] error {r.status_code}: {r.text[:300]}", flush=True)  # details go to the logs
+        raise TwinError(f"The model returned an error ({r.status_code}). Try again in a moment.")
 
     return r.json()["choices"][0]["message"]
 
@@ -576,7 +584,8 @@ class DigitalTwin:
             try:
                 msg = chat(messages, tools=tools)
             except TwinError:
-                return call_llm(messages)  # tools failed (e.g. a backup model): answer from notes
+                # tools failed (a mix-up, or a backup model): answer from what we have
+                return call_llm(_flatten(messages))
             calls = (msg.get("tool_calls") or [])[:3]
             if not calls:
                 return (msg.get("content") or "").strip() or call_llm(messages)
@@ -587,7 +596,25 @@ class DigitalTwin:
                 result = run_tool(fn.get("name"), fn.get("arguments"))
                 self.last_search = (fn.get("name"), fn.get("arguments"), result)
                 messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": result})
-        return call_llm(messages)
+        try:
+            return call_llm(messages)
+        except ToolMixup:
+            return call_llm(_flatten(messages))
+
+
+def _flatten(messages):
+    """Turn tool calls and results into plain text, for a model that keeps reaching for tools."""
+    out = []
+    for m in messages:
+        if m["role"] == "tool":
+            out.append({"role": "system", "content": "TOOL RESULT:\n" + m["content"]})
+        elif m["role"] == "assistant" and m.get("tool_calls"):
+            continue
+        else:
+            out.append(m)
+    out.append({"role": "system", "content": "You have no tools now. Answer the last message in plain "
+                                             "words, using the tool results above."})
+    return out
 
 
 if __name__ == "__main__":
