@@ -73,6 +73,6 @@ Still to do: organise my work into a proper portfolio.
 
 # Contact: hire me, work with me, email, reach me, links
 
-To work with me or ask about prices, email me at digbajoseph5@gmail.com.
+To work with me or ask about prices, email me at joseph@sonstudeos.com.
 
 All my links are in one place: https://linktr.ee/kraitiveson

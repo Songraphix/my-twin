@@ -14,7 +14,7 @@ import streamlit as st
 
 from twin import DigitalTwin
 
-EMAIL = "digbajoseph5@gmail.com"
+EMAIL = "joseph@sonstudeos.com"
 LINKTREE = "https://linktr.ee/kraitiveson"
 STARTERS = [
     "Who do you help?",
