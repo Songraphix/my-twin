@@ -30,7 +30,8 @@ STARTERS = [  # (question, icon)
 ]
 
 # Colours for each mode, from the KS palette (Midnight, Navy, Royal, Electric,
-# Blue 400, Sky, Mist, Ivory, Slate). Orange (Ember) is only on the email button.
+# Blue 400, Sky, Mist, Ivory, Slate). Orange (Ember) is only on the email button
+# and the word "brands" in the hero headline.
 MODES = {
     "light": {
         "bg": "#FFFFFF",
@@ -151,6 +152,7 @@ footer { display: none; }
   letter-spacing: -0.01em; padding: 0; margin: 0 auto 14px; text-align: center;
 }
 .ks-headline em { font-style: italic; color: var(--accent); }
+.stMarkdown h1.ks-headline span.ks-hot { color: var(--ember) !important; }
 .ks-headline [data-testid="stHeaderActionElements"] { display: none; }
 .ks-intro { color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 46ch; margin: 0 auto 26px; }
 .ks-intro a, .ks-side a { color: var(--accent); text-underline-offset: 3px; }
@@ -366,7 +368,7 @@ if fresh:
     st.markdown(
         '<div class="ks-hero"><div class="ks-orb ks-orb-big" aria-hidden="true"></div>'
         f'<p class="ks-hello">{hello}</p>'
-        '<h1 class="ks-headline">Ask me about brands,<br><em>design and my story.</em></h1>'
+        '<h1 class="ks-headline">Ask me about <span class="ks-hot">brands</span>,<br><em>design and my story.</em></h1>'
         '<p class="ks-intro">I answer from my own notes, in my words. '
         f'Want to work together? <a href="mailto:{EMAIL}">Email me</a> or '
         f'<a href="{LINKTREE}" target="_blank">see all my links</a>.</p></div>',
