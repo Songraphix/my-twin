@@ -1,14 +1,16 @@
-# KraitiveSon brand theme for the web chat (Midnight theme from the KS design system).
+# KraitiveSon brand theme for the web chat (Ivory theme from the KS design system).
 # Streamlit Community Cloud reads this file from the repo, so the live app gets it too.
+# Light is the default. The "Dark mode" switch in app.py repaints the page in the
+# Midnight theme with CSS, so both modes are defined in app.py's MODES as well.
 
 [theme]
-base = "dark"
-backgroundColor = "#0F111D"          # Midnight
-secondaryBackgroundColor = "#171C2A" # Navy
-textColor = "#F6F2EA"                # Ivory
-primaryColor = "#ED6C25"             # Ember: the one accent, kept for actions
-linkColor = "#4A97FE"                # Blue 400: readable on Midnight
-borderColor = "#262C3D"              # Ink 800
+base = "light"
+backgroundColor = "#F6F2EA"          # Ivory
+secondaryBackgroundColor = "#E9E2D4" # Sand
+textColor = "#0F111D"                # Midnight
+primaryColor = "#0176FD"             # Electric: switch, focus. Ember is set by hand on the email button only
+linkColor = "#0F45DA"                # Royal: readable on Ivory
+borderColor = "#D6CDBB"
 showWidgetBorder = true
 baseRadius = "12px"
 font = "Alan Sans:https://fonts.googleapis.com/css2?family=Alan+Sans:wght@400;500;700&display=swap"
@@ -16,8 +18,8 @@ headingFont = "Alan Sans:https://fonts.googleapis.com/css2?family=Alan+Sans:wght
 codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
 
 [theme.sidebar]
-backgroundColor = "#171C2A"          # Navy
-secondaryBackgroundColor = "#0F111D"
+backgroundColor = "#E9E2D4"          # Sand
+secondaryBackgroundColor = "#F6F2EA"
 
 [client]
 toolbarMode = "minimal"   # hide the developer menu for visitors
